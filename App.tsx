@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-// FIX: Import Continent type.
 import { Continent, ContinentWithDistance, ProductProspect, Niche } from './types';
 import { fetchProductNicheData, fetchTopQueriedProducts, fetchDropshippingProspects } from './services/geminiService';
 import { calculateDistance } from './utils/geo';
@@ -30,9 +29,6 @@ const App: React.FC = () => {
   const [prospects, setProspects] = useState<ProductProspect[] | null>(null);
   const [isProspectsLoading, setIsProspectsLoading] = useState(false);
   const [prospectsError, setProspectsError] = useState<string | null>(null);
-
-
-  // FIX: Changed parameter type from ContinentWithDistance[] to Continent[] to match the data from fetchProductNicheData.
   const processAndSortData = useCallback((continents: Continent[]): ContinentWithDistance[] => {
     const continentsWithDistances = continents.map(continent => {
       let minDistance = Infinity;
