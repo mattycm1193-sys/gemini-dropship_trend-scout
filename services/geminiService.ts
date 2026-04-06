@@ -7,6 +7,17 @@ if (!process.env.API_KEY) {
 
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
+
+const extractJsonString = (responseText: string | undefined): string => {
+  let jsonString = (responseText ?? '').trim();
+  if (jsonString.startsWith('```json')) {
+    jsonString = jsonString.slice(7, -3).trim();
+  } else if (jsonString.startsWith('```')) {
+    jsonString = jsonString.slice(3, -3).trim();
+  }
+  return jsonString;
+};
+
 export const fetchProductNicheData = async (): Promise<Continent[]> => {
   const prompt = `You are a market research expert. Your task is to scrape the web to identify hot products and trending niches.
 Your response MUST be a valid JSON object. Do not include any text before or after the JSON object, not even markdown markers like \`\`\`json.
@@ -38,14 +49,7 @@ Use your web scraping capabilities to find real-time, up-to-date information.`;
       temperature: 0.2,
     },
   });
-
-  // FIX: Handle potentially undefined response.text to prevent runtime errors.
-  let jsonString = (response.text ?? '').trim();
-    if (jsonString.startsWith('```json')) {
-        jsonString = jsonString.slice(7, -3).trim();
-    } else if (jsonString.startsWith('```')) {
-        jsonString = jsonString.slice(3, -3).trim();
-    }
+  const jsonString = extractJsonString(response.text);
 
   try {
     const data = JSON.parse(jsonString);
@@ -69,14 +73,7 @@ For example: ["Product A", "Product B", "Product C", "Product D", "Product E"]`;
       tools: [{ googleSearch: {} }],
     },
   });
-  
-  // FIX: Handle potentially undefined response.text to prevent runtime errors.
-  let jsonString = (response.text ?? '').trim();
-  if (jsonString.startsWith('```json')) {
-    jsonString = jsonString.slice(7, -3).trim();
-  } else if (jsonString.startsWith('```')) {
-    jsonString = jsonString.slice(3, -3).trim();
-  }
+  const jsonString = extractJsonString(response.text);
 
   try {
     const data = JSON.parse(jsonString);
@@ -130,14 +127,7 @@ export const fetchDropshippingProspects = async (countryName: string, nicheName:
           tools: [{googleSearch: {}}],
         },
       });
-
-      // FIX: Handle potentially undefined response.text to prevent runtime errors.
-      let jsonString = (response.text ?? '').trim();
-      if (jsonString.startsWith('```json')) {
-        jsonString = jsonString.slice(7, -3).trim();
-      } else if (jsonString.startsWith('```')) {
-        jsonString = jsonString.slice(3, -3).trim();
-      }
+      const jsonString = extractJsonString(response.text);
 
       try {
         const data = JSON.parse(jsonString);
@@ -170,7 +160,6 @@ export const sendMessageToChatbot = async (message: string, history: ChatMessage
     
     try {
         const response = await chatInstance.sendMessage({ message });
-        // FIX: Handle potentially undefined response.text to match the function's return type.
         return response.text ?? "Sorry, I couldn't generate a response.";
     } catch (error) {
         console.error("Chatbot API error:", error);
